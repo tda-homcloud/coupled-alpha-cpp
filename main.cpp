@@ -49,6 +49,21 @@ void run(std::ifstream& f) {
   CoupledAlpha<D> coupled_alpha(coords, levels);
   const auto filtration_values = coupled_alpha.compute();
 
+  for (size_t d = 1; d <= D + 1; ++d) {
+    for (const auto& [simplex, value]: filtration_values[d]) {
+      for (const auto& face: simplex.faces()) {
+        const double face_value = filtration_values[d - 1].at(face);
+        if (face_value > value) {
+          std::cerr << simplex << " " << face << " "
+                    << std::setprecision(25) << value << " "
+                    << std::setprecision(25) << face_value << " "
+                    << face_value - value
+                    << std::endl;
+        }
+      }
+    }
+  }
+  
   for (size_t d = 0; d <= D + 1; ++d) {
     for (const auto& [simplex, value]: filtration_values[d]) {
       std::cout << simplex.join(" ") << " "
