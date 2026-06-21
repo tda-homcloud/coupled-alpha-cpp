@@ -42,6 +42,17 @@ def run_cpp_ca(xs, ys):
     return values
     
 
+def large_rel_abs_error(x, y):
+    if x == 0.0 and y == 0.0:
+        return False
+    if x == 0.0 and y != 0.0:
+        return True
+    if abs(x) < 1.0:
+        return abs(x - y) > 1e-8
+    else:
+        return abs((x - y) / x) > 1e-8
+
+    
 def main(dim, m, n):
     xs = np.random.uniform(0, 1, (m, dim))
     ys = np.random.uniform(0, 1, (n, dim))
@@ -49,7 +60,7 @@ def main(dim, m, n):
     values_2 = run_cpp_ca(xs, ys)
     print(values_1.keys() == values_2.keys())
     for k in values_1:
-        if abs(values_1[k] - values_2[k])  > 1e-8:
+        if large_rel_abs_error(values_1[k], values_2[k]):
             print(k, values_1[k], values_2[k])
     
 if __name__ == "__main__":
