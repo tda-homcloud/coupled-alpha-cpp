@@ -58,7 +58,9 @@ class CoupledAlpha {
 
     for (const auto& s: simplices[0])
       filtration_values[0][s] = 0.0;
-    
+
+    adjust_simplicial_order(filtration_values);
+
     return filtration_values;
   }
   
@@ -82,6 +84,24 @@ class CoupledAlpha {
   const std::vector<Vectord<D>>& coords_;
   const std::vector<uint8_t>& levels_;
   std::array<std::unordered_map<Simplex, RelaxedFiltrationValue<D>, SimplexHash>, D + 2> rfvs_;
+
+  bool isclose(double v1, double v2) {
+    return fabs(v1 - v2) < EPS;
+  }
+  
+  void adjust_simplicial_order(std::array<std::unordered_map<Simplex, double, SimplexHash>, D + 2>& filtration_values) {
+    for (int d = 1; d < D + 2; ++d) {
+      for (auto& [simplex, value]: filtration_values[d]) {
+        for (const auto& face: simplex.faces()) {
+          double face_value = filtration_values[d - 1].at(face);
+          if (face_value > value) {
+            assert(isclose(face_value, value));
+            value = face_value;
+          }
+        }
+      }
+    }
+  }
 };
 
   
