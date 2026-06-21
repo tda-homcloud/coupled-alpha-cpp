@@ -54,8 +54,9 @@ def large_rel_abs_error(x, y):
 
     
 def main(dim, m, n):
-    xs = np.random.uniform(0, 1, (m, dim))
-    ys = np.random.uniform(0, 1, (n, dim))
+    rng = np.random.default_rng(seed=84912)
+    xs = rng.uniform(0, 1, (m, dim))
+    ys = rng.uniform(0, 1, (n, dim))
     values_1 = run_orig_ca(xs, ys)
     values_2 = run_cpp_ca(xs, ys)
     print(values_1.keys() == values_2.keys())
