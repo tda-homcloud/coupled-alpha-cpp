@@ -3,6 +3,7 @@
 
 #include <vector>
 #include <cstdint>
+#include <stdexcept>
 
 #include "common.hpp"
 #include "simplex.hpp"
@@ -24,6 +25,12 @@ class CoupledAlpha {
     for (size_t i = 0; i < coords_.size(); ++i)
       ldelaunay.insert(coords_[i], levels_[i]);
 
+    if (!ldelaunay.is_full_dimensional()) {
+      throw std::invalid_argument(
+          "Degenerate pointclouds: one of the pointclouds is empty, "
+          "the number of points is too small, or "
+          "all points are on a common line or plane");
+    }
     
     const auto cells = ldelaunay.cells();
     const auto simplices = CellsToSimpices<D>::compute(cells);

@@ -2,6 +2,7 @@
 #include <cstdlib>
 #include <iostream>
 #include <random>
+#include <stdexcept>
 #include <vector>
 
 #include "coupled_alpha.hpp"
@@ -64,7 +65,57 @@ void test_scale_and_translation(double scale, double offset, unsigned seed) {
   }
 }
 
+template<int D>
+bool throws_invalid_argument(const std::vector<Vectord<D>>& coords,
+                             const std::vector<uint8_t>& levels) {
+  try {
+    compute<D>(coords, levels);
+  } catch (const std::invalid_argument&) {
+    return true;
+  }
+  return false;
+}
+
+static void check(bool cond, const char* message) {
+  if (!cond) {
+    std::cout << "Failed: " << message << std::endl;
+    std::exit(1);
+  }
+}
+
+// std::invalid_argument should be thrown when the lifted points do not span
+// the (D+1)-dimensional space.
+void test_degenerate_pointclouds() {
+  using V2 = Eigen::Vector2d;
+  using V3 = Eigen::Vector3d;
+
+  check(throws_invalid_argument<2>({}, {}), "2D: no points");
+  check(throws_invalid_argument<2>({V2{0, 0}, V2{1, 0}, V2{0.3, 0.9}}, {0, 0, 0}),
+        "2D: Y is empty");
+  check(throws_invalid_argument<2>({V2{0, 0}, V2{1, 0}, V2{0.3, 0.9}}, {1, 1, 1}),
+        "2D: X is empty");
+  check(throws_invalid_argument<2>({V2{0, 0}, V2{1, 0}, V2{0.4, 0.3}}, {0, 0, 1}),
+        "2D: too few points");
+  check(throws_invalid_argument<2>(
+            {V2{0, 0}, V2{1, 0}, V2{2, 0}, V2{0.5, 0}, V2{3, 0}}, {0, 0, 0, 1, 1}),
+        "2D: all points are collinear");
+  check(throws_invalid_argument<3>(
+            {V3{0, 0, 0}, V3{1, 0, 0}, V3{0, 1, 0}, V3{0.5, 0.2, 0}, V3{3, 0.3, 0}},
+            {0, 0, 0, 1, 1}),
+        "3D: all points are coplanar");
+
+  check(!throws_invalid_argument<2>({V2{0, 0}, V2{1, 0}, V2{0.3, 0.9}, V2{0.4, 0.3}},
+                                    {0, 0, 0, 1}),
+        "2D: Y is a single point");
+  check(!throws_invalid_argument<2>(
+            {V2{0, 0}, V2{1, 0}, V2{2, 0}, V2{0.5, 0.7}, V2{3, 0.2}, V2{1.5, -1}},
+            {0, 0, 0, 1, 1, 1}),
+        "2D: only X is collinear");
+}
+
 int main(int argc, char** argv) {
+  test_degenerate_pointclouds();
+
   for (unsigned seed = 0; seed < 3; ++seed) {
     for (double scale: {1e-5, 1e-3, 1.0, 1e3, 1e5}) {
       test_scale_and_translation<2>(scale, 0.0, seed);

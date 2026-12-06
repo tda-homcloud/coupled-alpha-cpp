@@ -55,6 +55,12 @@ class LiftedDelaunay {
     }
   }
 
+  // Returns true if the lifted points span the (D+1)-dimensional space.
+  // cells() is available only when this method returns true.
+  bool is_full_dimensional() const {
+    return dt_.current_dimension() == dt_.maximal_dimension();
+  }
+
   std::vector<Cell> cells() {
     std::vector<Cell> ret;
 
