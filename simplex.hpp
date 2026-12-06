@@ -70,6 +70,17 @@ class Simplex {
     return {s0, s1};
   }
 
+  // Returns the vertex of this simplex that is not contained in `face`.
+  // `face` should be a codimension-one face of this simplex.
+  inline uint32_t vertex_not_in(const Simplex& face) const {
+    assert(face.size() + 1 == size());
+    for (size_t i = 0; i < face.size(); ++i) {
+      if (vertices_[i] != face.vertices_[i])
+        return vertices_[i];
+    }
+    return vertices_.back();
+  }
+
   inline std::size_t hash() const {
     std::size_t hash_value = 0;
     for (uint32_t value: vertices_)

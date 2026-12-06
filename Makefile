@@ -28,12 +28,20 @@ test_relaxed_filtration_value: test_relaxed_filtration_value.cpp $(HEADERS)
 run_test_relaxed_filtration_value: test_relaxed_filtration_value
 	./test_relaxed_filtration_value
 
+test_coupled_alpha: test_coupled_alpha.cpp $(HEADERS)
+	g++ $(FLAGS) -o test_coupled_alpha test_coupled_alpha.cpp -lgmp -lmpfr
+
+.PHONY: run_test_coupled_alpha
+run_test_coupled_alpha: test_coupled_alpha
+	./test_coupled_alpha
+
 .PHONY: run_test_all
 run_test_all:
 	make run_test_simplex
 	make run_test_lifted_delaunay
 	make run_test_min_circumsphere
 	make run_test_relaxed_filtration_value
+	make run_test_coupled_alpha
 
 coupled_alpha: main.cpp $(HEADERS)
 	g++ $(FLAGS) -o coupled_alpha main.cpp -lgmp -lmpfr

@@ -66,18 +66,10 @@ class CoupledAlpha {
   
   bool is_coupled_gabriel(const Simplex& face, const Simplex& simplex) {
     const auto& rfv = rfvs_[face.dim()][face];
-    auto [sx, sy] = simplex.split(levels_);
+    const uint32_t v = simplex.vertex_not_in(face);
+    const double r = (levels_[v] == 0) ? rfv.rx : rfv.ry;
 
-    for (const auto v: sx.vertices()) {
-      if ((coords_[v] - rfv.center).squaredNorm() <= rfv.rx - EPS)
-        return false;
-    }
-    for (const auto v: sy.vertices()) {
-      if ((coords_[v] - rfv.center).squaredNorm() <= rfv.ry - EPS)
-        return false;
-    }
-    
-    return true;
+    return (coords_[v] - rfv.center).squaredNorm() >= r;
   }
   
  private:
@@ -86,7 +78,7 @@ class CoupledAlpha {
   std::array<std::unordered_map<Simplex, RelaxedFiltrationValue<D>, SimplexHash>, D + 2> rfvs_;
 
   bool isclose(double v1, double v2) {
-    return fabs(v1 - v2) < EPS;
+    return fabs(v1 - v2) <= REL_EPS * std::max(fabs(v1), fabs(v2));
   }
   
   void adjust_simplicial_order(std::array<std::unordered_map<Simplex, double, SimplexHash>, D + 2>& filtration_values) {

@@ -19,6 +19,12 @@ int main(int argc, char** argv) {
   assert((s0 == Simplex{0, 2}));
   assert((s1 == Simplex{4}));
 
+  assert((Simplex{0, 2, 4}.vertex_not_in(Simplex{2, 4}) == 0));
+  assert((Simplex{0, 2, 4}.vertex_not_in(Simplex{0, 4}) == 2));
+  assert((Simplex{0, 2, 4}.vertex_not_in(Simplex{0, 2}) == 4));
+  assert((Simplex{3, 5}.vertex_not_in(Simplex{5}) == 3));
+  assert((Simplex{3, 5}.vertex_not_in(Simplex{3}) == 5));
+
   std::vector<Cell<3>> cells = {Cell<3>{0, 1, 2, 3, 4}, Cell<3>{0, 1, 2, 3, 5}};
   const auto simplices = CellsToSimpices<3>::compute(cells);
   assert(simplices[4].size() == 2);

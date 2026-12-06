@@ -4,6 +4,7 @@ test_lifted_delaunay
 test_min_circumsphere
 test_relaxed_filtration_value
 test_simplex
+test_coupled_alpha
 coupled_alpha
 cycle-registration-persistent-homology/
 cmp_work

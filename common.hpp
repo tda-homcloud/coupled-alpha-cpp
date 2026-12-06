@@ -7,7 +7,7 @@
 
 namespace coupled_alpha {
 
-static const double EPS = 1e-10;
+static const double REL_EPS = 1e-6;
 
 template<int D> using Vectord = Eigen::Vector<double, D>;
 
